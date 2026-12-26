@@ -54,9 +54,9 @@ Written in TypeScript and published as a dual package: ES modules in `dist/esm/`
 
 ## Platform constraints
 
-Both rules come from EmailEngine, which ships as a `@yao-pkg/pkg` binary: pkg snapshots a CommonJS module graph and cannot load ES modules.
+The Node.js floor is this package's own. The CommonJS rule comes from EmailEngine, which ships as a `@yao-pkg/pkg` binary: pkg snapshots a CommonJS module graph and cannot load ES modules.
 
-- **Node.js 20 is the minimum supported version.** Runtime code, tests and tooling must work on Node 20, 22 and 24 (`engines.node` is `>=20.0.0`, and tsc targets ES2022).
+- **Node.js 20 is the minimum supported version.** Runtime code, tests and tooling must work on Node 20, 22, 24 and latest (`engines.node` is `>=20.0.0`, and tsc targets ES2022).
 - **What EmailEngine loads must be genuinely CommonJS.** What reaches the binary is `dist/cjs/` plus `model/**`. At runtime it `require()`s Node built-ins and its own files only and contains no dynamic `import()`. Node 22+ (and 20.19) can `require()` an ES module by default, which would hide a regression until the pkg binary fails. A CommonJS entry that only wraps a dynamic `import()` does not count.
 - **Check:** `npm run test:cjs` builds, then `test/package/cjs-smoke.cjs` requires the package by name with `NODE_OPTIONS=--no-experimental-require-module`, asserts `dist/cjs/` loads only built-ins and its own files, and classifies a sample bounce from the default model location the way EmailEngine calls it. CI runs it on Node 22 and later (Node 20 runs the smoke test without the flag). `test/package/package.test.ts` covers the exports map, the packed file list, both builds' module shape and default model path, and the generated declarations.
 - Never add an ESM-only runtime dependency (ideally none at all). If a dev dependency's next major is ESM-only or needs more than Node 20, pin the last working major in `.ncurc.cjs` (`reject`, or a `target` of `minor`/`patch`) with a comment giving the reason.
